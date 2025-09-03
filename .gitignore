@@ -1,0 +1,82 @@
+# Node.js 依赖
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime 数据
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 覆盖率目录
+lib-cov
+coverage/
+*.lcov
+.nyc_output
+
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 日志文件
+logs
+*.log
+
+# 临时文件
+tmp/
+temp/
+.tmp
+
+# 编辑器和IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# 构建输出
+dist/
+build/
+out/
+
+# 缓存
+.cache/
+.parcel-cache/
+.eslintcache
+
+# 可选的npm缓存目录
+.npm
+
+# 可选的REPL历史
+.node_repl_history
+
+# 输出的压缩包
+*.tgz
+
+# 本地配置文件
+config/local.json
+config/local.js
+
+# 测试输出
+test-results/
+test-output/
+
+# 数据库文件
+*.sqlite
+*.sqlite3
+*.db
