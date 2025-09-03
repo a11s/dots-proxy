@@ -240,6 +240,24 @@ npm start
 npm run dev
 ```
 
+## 测试
+
+运行测试套件：
+
+```bash
+# 运行完整测试（需要服务器运行在 localhost:3000）
+npm test
+
+# 运行流式传输测试
+node test/test-streaming.js
+
+# 运行详细的 Gradio 客户端测试
+node test/test-gradio-detailed.js
+
+# 运行真实响应测试
+node test/test-real-response.js
+```
+
 ## API 响应格式
 
 ### 成功响应

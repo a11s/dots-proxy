@@ -165,7 +165,7 @@ class DotsProxyServer {
                     health: 'GET /health',
                     sessions: 'GET /v1/sessions'
                 },
-                documentation: 'https://github.com/your-repo/dots-proxy'
+                documentation: 'https://github.com/dots-proxy'
             });
         });
 
