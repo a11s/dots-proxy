@@ -1,0 +1,19 @@
+{
+  "server": {
+    "port": 8080,
+    "host": "localhost"
+  },
+  "gradio": {
+    "baseUrl": "https://huggingface.co/spaces/microsoft/DialoGPT-medium",
+    "timeout": 45000,
+    "retryAttempts": 5
+  },
+  "session": {
+    "timeout": 900000,
+    "cleanupInterval": 180000
+  },
+  "logging": {
+    "level": "debug",
+    "enableRequestLogging": true
+  }
+}

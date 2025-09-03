@@ -1,13 +1,29 @@
 const GradioClient = require('./gradio-client');
 
 class SessionManager {
-    constructor() {
+    constructor(config = null) {
+        this.config = config || this.getDefaultConfig();
         this.sessions = new Map(); // conversationId -> GradioClient
-        this.sessionTimeout = 30 * 60 * 1000; // 30分钟超时
-        this.cleanupInterval = 5 * 60 * 1000; // 5分钟清理一次
+        this.sessionTimeout = this.config.session.timeout || 30 * 60 * 1000; // 30分钟超时
+        this.cleanupInterval = this.config.session.cleanupInterval || 5 * 60 * 1000; // 5分钟清理一次
         
         // 启动定期清理
         this.startCleanup();
+    }
+
+    // 获取默认配置
+    getDefaultConfig() {
+        return {
+            gradio: {
+                baseUrl: "https://rednote-hilab-dots-demo.hf.space",
+                timeout: 30000,
+                retryAttempts: 3
+            },
+            session: {
+                timeout: 1800000,
+                cleanupInterval: 300000
+            }
+        };
     }
 
     // 获取或创建会话
@@ -25,7 +41,7 @@ class SessionManager {
 
         // 创建新会话
         console.log(`创建新会话: ${conversationId}`);
-        const client = new GradioClient();
+        const client = new GradioClient(this.config.gradio.baseUrl, this.config.gradio);
         
         try {
             await client.initialize();
@@ -114,7 +130,7 @@ class SessionManager {
     async healthCheck() {
         try {
             // 创建临时客户端进行健康检查
-            const client = new GradioClient();
+            const client = new GradioClient(this.config.gradio.baseUrl, this.config.gradio);
             return await client.healthCheck();
         } catch (error) {
             return false;

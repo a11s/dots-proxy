@@ -2,7 +2,12 @@ const axios = require('axios');
 const { v4: uuidv4 } = require('uuid');
 
 class GradioClient {
-    constructor(baseUrl = 'https://rednote-hilab-dots-demo.hf.space') {
+    constructor(baseUrl = 'https://rednote-hilab-dots-demo.hf.space', config = null) {
+        this.config = config || {
+            timeout: 30000,
+            retryAttempts: 3
+        };
+        
         this.baseUrl = baseUrl;
         this.apiUrl = `${baseUrl}/gradio_api`;
         this.sessionId = null;
@@ -11,7 +16,7 @@ class GradioClient {
         
         // 创建 axios 实例
         this.client = axios.create({
-            timeout: 30000,
+            timeout: this.config.timeout || 30000,
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
                 'Accept': 'application/json, text/plain, */*',

@@ -1,17 +1,74 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const SessionManager = require('./session-manager');
 const MessageTransformer = require('./message-transformer');
 
 class DotsProxyServer {
-    constructor(port = 3000) {
-        this.port = port;
+    constructor(configPath = null, port = null) {
+        // 加载配置文件
+        this.config = this.loadConfig(configPath);
+        
+        // 端口优先级：参数 > 环境变量 > 配置文件 > 默认值
+        this.port = port || process.env.PORT || this.config.server.port || 3000;
+        
         this.app = express();
-        this.sessionManager = new SessionManager();
+        this.sessionManager = new SessionManager(this.config);
         this.transformer = new MessageTransformer();
         
         this.setupMiddleware();
         this.setupRoutes();
         this.setupErrorHandling();
+    }
+
+    // 加载配置文件
+    loadConfig(configPath) {
+        try {
+            // 确定配置文件路径
+            const defaultConfigPath = path.join(__dirname, '../config.json');
+            const finalConfigPath = configPath || defaultConfigPath;
+            
+            console.log(`加载配置文件: ${finalConfigPath}`);
+            
+            if (!fs.existsSync(finalConfigPath)) {
+                console.warn(`配置文件不存在: ${finalConfigPath}，使用默认配置`);
+                return this.getDefaultConfig();
+            }
+            
+            const configContent = fs.readFileSync(finalConfigPath, 'utf8');
+            const config = JSON.parse(configContent);
+            
+            console.log('✓ 配置文件加载成功');
+            return config;
+            
+        } catch (error) {
+            console.error('配置文件加载失败:', error.message);
+            console.log('使用默认配置');
+            return this.getDefaultConfig();
+        }
+    }
+
+    // 获取默认配置
+    getDefaultConfig() {
+        return {
+            server: {
+                port: 3000,
+                host: "localhost"
+            },
+            gradio: {
+                baseUrl: "https://rednote-hilab-dots-demo.hf.space",
+                timeout: 30000,
+                retryAttempts: 3
+            },
+            session: {
+                timeout: 1800000,
+                cleanupInterval: 300000
+            },
+            logging: {
+                level: "info",
+                enableRequestLogging: true
+            }
+        };
     }
 
     // 设置中间件
@@ -287,6 +344,8 @@ class DotsProxyServer {
                 console.log(`🏥 健康检查: http://localhost:${this.port}/health`);
                 console.log(`💬 聊天 API: http://localhost:${this.port}/v1/chat/completions`);
                 console.log(`📋 模型列表: http://localhost:${this.port}/v1/models`);
+                console.log(`🔗 远程地址: ${this.config.gradio.baseUrl}`);
+                console.log(`⏰ 会话超时: ${this.config.session.timeout / 1000 / 60}分钟`);
                 console.log('');
                 console.log('服务器已准备好接收请求...');
                 resolve(this.server);
@@ -305,8 +364,9 @@ class DotsProxyServer {
 
 // 如果直接运行此文件，启动服务器
 if (require.main === module) {
-    const port = process.env.PORT || 3000;
-    const server = new DotsProxyServer(port);
+    // 支持通过命令行参数指定配置文件路径
+    const configPath = process.argv[2]; // node server.js [config-path]
+    const server = new DotsProxyServer(configPath);
     server.start().catch(console.error);
 }
 
