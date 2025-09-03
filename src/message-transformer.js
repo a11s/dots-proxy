@@ -20,7 +20,28 @@ class MessageTransformer {
             throw new Error('没有找到用户消息');
         }
 
-        return lastUserMessage.content;
+        // 处理复杂的内容格式（如包含图片的消息）
+        const content = lastUserMessage.content;
+        
+        // 如果内容是数组（包含多个部分，如文本和图片）
+        if (Array.isArray(content)) {
+            // 提取所有文本部分并合并
+            const textParts = content
+                .filter(part => part.type === 'text')
+                .map(part => part.text || '')
+                .join('\n');
+            
+            // 如果有图片，添加提示
+            const hasImages = content.some(part => part.type === 'image_url');
+            if (hasImages) {
+                return textParts + '\n[包含图片附件]';
+            }
+            
+            return textParts;
+        }
+        
+        // 如果是简单的字符串，直接返回
+        return String(content);
     }
 
     // 将 Gradio 响应转换为 OpenAI 格式

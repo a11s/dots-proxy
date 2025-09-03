@@ -206,7 +206,9 @@ class DotsProxyServer {
         // 转换消息格式
         const gradioMessage = this.transformer.transformToGradio(req.body.messages);
         
-        console.log(`处理${isStreaming ? '流式' : ''}聊天请求 (${conversationId || 'new'}): ${gradioMessage.substring(0, 100)}...`);
+        // 安全地获取消息预览
+        const messagePreview = String(gradioMessage).substring(0, 100);
+        console.log(`处理${isStreaming ? '流式' : ''}聊天请求 (${conversationId || 'new'}): ${messagePreview}...`);
 
         if (isStreaming) {
             // 处理流式响应
