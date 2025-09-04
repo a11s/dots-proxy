@@ -10,7 +10,16 @@
   },
   "session": {
     "timeout": 1800000,
-    "cleanupInterval": 300000
+    "cleanupInterval": 300000,
+    "pool": {
+      "minSize": 0,
+      "maxSize": 8,
+      "acquireTimeoutMs": 300,
+      "idleTTL": 1800000,
+      "idlePreemptMs": 1800000,
+      "maxIdleMs": 1800000,
+      "newChatStrategy": "on_assign"
+    }
   },
   "logging": {
     "level": "info",

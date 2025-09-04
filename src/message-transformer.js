@@ -45,7 +45,7 @@ class MessageTransformer {
     }
 
     // 将 Gradio 响应转换为 OpenAI 格式
-    transformToOpenAI(gradioResponse, requestData = {}) {
+    transformToOpenAI(gradioResponse, requestData = {}, conversationId) {
         const completionId = `chatcmpl-${uuidv4().replace(/-/g, '')}`;
         const timestamp = Math.floor(Date.now() / 1000);
         
@@ -71,6 +71,9 @@ class MessageTransformer {
                 total_tokens: this.estimateTokens(requestData.messages || []) + this.estimateTokens(content)
             }
         };
+
+        // 新增：将 conversation_id 暴露在顶层，便于客户端保存和复用
+        response.conversation_id = conversationId || requestData.conversation_id || null;
 
         return response;
     }
